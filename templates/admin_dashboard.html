@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Skill Gap Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080b18;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            background: #0d1224;
+            border-bottom: 1px solid #252e49;
+            gap: 20px;
+        }
+
+        .admin-navbar h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .admin-logout {
+            color: #c7d2fe;
+            text-decoration: none;
+            border: 1px solid #394568;
+            border-radius: 8px;
+            padding: 10px 18px;
+            transition: 0.2s ease;
+        }
+
+        .admin-logout:hover {
+            background: #202b49;
+            border-color: #818cf8;
+            color: #ffffff;
+        }
+
+        .admin-container {
+            width: 88%;
+            max-width: 1250px;
+            margin: 42px auto;
+        }
+
+        .admin-heading {
+            margin-bottom: 30px;
+        }
+
+        .admin-heading h1 {
+            margin: 0 0 12px;
+            font-size: 32px;
+        }
+
+        .admin-heading p,
+        .admin-card p {
+            color: #a5b4cc;
+            line-height: 1.7;
+        }
+
+        .admin-card {
+            background: #11182d;
+            border: 1px solid #252e49;
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 24px;
+            box-sizing: border-box;
+        }
+
+        .admin-card h2 {
+            margin: 0 0 10px;
+            font-size: 20px;
+        }
+
+        .admin-table-wrapper {
+            overflow-x: auto;
+            margin-top: 22px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 540px;
+        }
+
+        .admin-table th {
+            background: #19223b;
+            color: #c7d2fe;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #28324b;
+        }
+
+        .admin-table td {
+            color: #dbe4f3;
+            font-size: 14px;
+        }
+
+        .admin-table tbody tr:hover {
+            background: #172039;
+        }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .management-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 0;
+        }
+
+        .management-card p {
+            flex: 1;
+        }
+
+        .admin-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .admin-empty {
+            color: #a5b4cc;
+            padding: 18px 0 4px;
+        }
+
+        @media (max-width: 700px) {
+            .admin-navbar {
+                padding: 18px 5%;
+            }
+
+            .admin-navbar h2 {
+                font-size: 17px;
+            }
+
+            .admin-container {
+                width: 90%;
+                margin: 30px auto;
+            }
+
+            .admin-heading h1 {
+                font-size: 27px;
+            }
+
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="admin-navbar">
+        <h2>Skill Gap Analyzer | Admin</h2>
+        <a class="admin-logout"
+           href="{{ url_for('admin_logout') }}">Logout</a>
+    </nav>
+
+    <main class="admin-container">
+
+        <header class="admin-heading">
+            <h1>Admin Dashboard</h1>
+            <p>
+                Manage students, careers, and skills from one central place.
+            </p>
+        </header>
+
+        <section class="admin-card">
+            <h2>Student Management</h2>
+            <p>
+                View registered students and their selected career goals.
+            </p>
+
+            {% if students %}
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Career Goal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student['name'] }}</td>
+                            <td>{{ student['email'] }}</td>
+                            <td>
+                                {% if student['career_name'] %}
+                                    {{ student['career_name'] }}
+                                {% else %}
+                                    Not Selected
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="admin-empty">No registered students found.</p>
+            {% endif %}
+        </section>
+
+        <div class="management-grid">
+
+            <section class="admin-card management-card">
+                <h2>Career Management</h2>
+                <p>
+                    Manage the career paths available to students
+                    and maintain career information.
+                </p>
+                <a href="{{ url_for('admin_careers') }}"
+                   class="admin-button">Manage Careers</a>
+            </section>
+
+            <section class="admin-card management-card">
+                <h2>Skill Management</h2>
+                <p>
+                    Manage skills used for career analysis,
+                    skill gap identification, and recommendations.
+                </p>
+                <a href="{{ url_for('admin_skills') }}"
+                   class="admin-button">Manage Skills</a>
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

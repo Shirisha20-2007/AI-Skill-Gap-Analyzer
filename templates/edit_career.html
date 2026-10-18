@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Edit Career</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Skill Gap Analyzer</h2>
+
+        <div>
+            <a href="{{ url_for('careers') }}">Careers</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h1>Edit Career</h1>
+
+            <p>Update the career information below.</p>
+
+            <form method="POST">
+
+                <label>Career Name</label>
+                <input type="text"
+                       name="career_name"
+                       value="{{ career[1] }}"
+                       required>
+
+                <label>Description</label>
+                <textarea name="description"
+                          rows="4"
+                          required>{{ career[2] }}</textarea>
+
+                <label>Required Skills</label>
+                <textarea name="required_skills"
+                          rows="4"
+                          required>{{ career[3] }}</textarea>
+
+                <button type="submit">Update Career</button>
+
+            </form>
+
+            <br>
+
+            <a href="{{ url_for('careers') }}">
+                Back to Careers
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

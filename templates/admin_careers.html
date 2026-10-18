@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Career Management | Admin</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080b18;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 6%;
+            background: #0d1224;
+            border-bottom: 1px solid #252e49;
+        }
+
+        .admin-navbar h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .admin-nav-links {
+            display: flex;
+            gap: 22px;
+        }
+
+        .admin-nav-links a {
+            color: #c7d2fe;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .admin-nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .admin-container {
+            width: 88%;
+            max-width: 1100px;
+            margin: 42px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 12px;
+            font-size: 32px;
+        }
+
+        .page-heading p,
+        .admin-card p {
+            color: #a5b4cc;
+            line-height: 1.7;
+        }
+
+        .admin-card {
+            padding: 28px;
+            margin-bottom: 26px;
+            background: #11182d;
+            border: 1px solid #252e49;
+            border-radius: 14px;
+        }
+
+        .admin-card h2 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 21px;
+        }
+
+        .admin-card label {
+            display: block;
+            margin: 20px 0 8px;
+            color: #dbe4f3;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .admin-card input,
+        .admin-card textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 14px;
+            border: 1px solid #34415f;
+            border-radius: 8px;
+            background: #0b1122;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .admin-card textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .admin-card input:focus,
+        .admin-card textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .admin-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .career-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .career-item {
+            padding: 22px;
+            border: 1px solid #293552;
+            border-radius: 11px;
+            background: #0d1428;
+            transition: border-color 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .career-item:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+        }
+
+        .career-item h3 {
+            margin: 0 0 18px;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            padding: 20px 0;
+            color: #a5b4cc;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 0 0 35px;
+            color: #c7d2fe;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        @media (max-width: 650px) {
+            .admin-navbar {
+                padding: 18px 5%;
+                align-items: flex-start;
+            }
+
+            .admin-navbar h2 {
+                font-size: 17px;
+            }
+
+            .admin-nav-links {
+                gap: 12px;
+                font-size: 13px;
+            }
+
+            .admin-container {
+                width: 90%;
+                margin: 30px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .admin-card {
+                padding: 21px;
+            }
+
+            .career-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="admin-navbar">
+        <h2>Skill Gap Analyzer | Admin</h2>
+
+        <div class="admin-nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="admin-container">
+
+        <header class="page-heading">
+            <h1>Career Management</h1>
+            <p>
+                Add career paths and manage the skills required
+                for each career.
+            </p>
+        </header>
+
+        <section class="admin-card">
+            <h2>Add New Career</h2>
+            <p>
+                Enter the career name and a short description
+                to add a new option to the platform.
+            </p>
+
+            <form method="POST">
+
+                <label for="career_name">Career Name</label>
+                <input
+                    type="text"
+                    id="career_name"
+                    name="career_name"
+                    placeholder="e.g. Data Analyst"
+                    required
+                >
+
+                <label for="career_description">
+                    Career Description
+                </label>
+                <textarea
+                    id="career_description"
+                    name="career_description"
+                    placeholder="Describe this career and its responsibilities"
+                    required
+                ></textarea>
+
+                <button type="submit" class="admin-button">
+                    Add Career
+                </button>
+
+            </form>
+        </section>
+
+        <section class="admin-card">
+            <h2>Available Careers</h2>
+            <p>
+                Select a career to configure its required skills.
+            </p>
+
+            {% if careers %}
+                <div class="career-list">
+
+                    {% for career in careers %}
+                        <article class="career-item">
+                            <h3>{{ career['career_name'] }}</h3>
+
+                            <a
+                                class="admin-button"
+                                href="{{ url_for('admin_career_skills', career_id=career['career_id']) }}"
+                            >
+                                Manage Required Skills
+                            </a>
+                        </article>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-state">No careers available yet.</p>
+            {% endif %}
+        </section>
+
+        <a class="back-link"
+           href="{{ url_for('admin_dashboard') }}">
+            ← Back to Admin Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Skill Gap Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080b18;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .analysis-page {
+            width: min(1050px, 92%);
+            margin: 42px auto;
+        }
+
+        .analysis-header {
+            margin-bottom: 28px;
+        }
+
+        .analysis-header h1 {
+            margin: 0 0 12px;
+            font-size: 30px;
+        }
+
+        .analysis-header p {
+            color: #a6b0c5;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .career-banner {
+            background: linear-gradient(120deg, #17264a, #21183f);
+            border: 1px solid #35416b;
+            padding: 22px 26px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .career-label {
+            color: #aebbd3;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .career-name {
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .analysis-card {
+            background: #11182d;
+            border: 1px solid #242d46;
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 22px;
+        }
+
+        .analysis-card h2 {
+            margin: 0 0 20px;
+            font-size: 19px;
+            color: #f8fafc;
+        }
+
+        /* Score section */
+        .score-layout {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .score-number {
+            flex-shrink: 0;
+            font-size: 48px;
+            line-height: 1.2;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .score-description {
+            color: #aebbd3;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .progress-track {
+            height: 9px;
+            width: 100%;
+            background: #273149;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: {{ skill_score|default(0)|int }}%;
+            max-width: 100%;
+            background: linear-gradient(90deg, #2563eb, #8b5cf6);
+            border-radius: 10px;
+        }
+
+        /* Skills overview */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .skill-group {
+            background: #0c1326;
+            border: 1px solid #28334d;
+            border-radius: 10px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .skill-group h2 {
+            font-size: 15px;
+            margin: 0 0 16px;
+        }
+
+        .required-title {
+            color: #c4b5fd;
+        }
+
+        .matched-title {
+            color: #86efac;
+        }
+
+        .missing-title {
+            color: #fda4af;
+        }
+
+        .skill-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .skill-list li {
+            padding: 11px 0;
+            border-bottom: 1px solid #222d45;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .skill-list li:last-child {
+            border-bottom: none;
+        }
+
+        .matched {
+            color: #86efac;
+        }
+
+        .missing {
+            color: #fda4af;
+        }
+
+        .empty-message {
+            color: #aebbd3;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* AI insights */
+        .ai-section {
+            border-left: 3px solid #7c3aed;
+        }
+
+        .ai-result {
+            background: #0b1224;
+            border: 1px solid #28334d;
+            padding: 22px;
+            border-radius: 10px;
+            color: #d5dced;
+            font-size: 14px;
+            line-height: 1.9;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 4px 0 30px;
+        }
+
+        .back-button:hover {
+            opacity: 0.85;
+        }
+
+        @media (max-width: 800px) {
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .analysis-page {
+                margin: 28px auto;
+            }
+
+            .analysis-header h1 {
+                font-size: 25px;
+            }
+
+            .analysis-card {
+                padding: 20px;
+            }
+
+            .score-layout {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h2>Skill Gap Analyzer</h2>
+
+        <div>
+            <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="analysis-page">
+
+        <!-- Page Heading -->
+        <header class="analysis-header">
+            <h1>AI Skill Gap Analysis</h1>
+            <p>
+                Understand your current skills, identify gaps,
+                and prepare for your target career.
+            </p>
+        </header>
+
+        <!-- Career Goal -->
+        <section class="career-banner">
+            <div class="career-label">YOUR CAREER GOAL</div>
+            <div class="career-name">{{ career_name }}</div>
+        </section>
+
+        <!-- Skill Score -->
+        <section class="analysis-card">
+            <h2>Your Skill Match</h2>
+
+            <div class="score-layout">
+                <div class="score-number">
+                    {{ skill_score }}%
+                </div>
+
+                <div style="flex: 1; width: 100%;">
+                    <div class="score-description">
+                        You currently match
+                        <strong>{{ matched_skills|length }}</strong>
+                        out of
+                        <strong>{{ required_skills|length }}</strong>
+                        required skills.
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skill Comparison -->
+        <div class="skills-grid">
+
+            <section class="skill-group">
+                <h2 class="required-title">Required Skills</h2>
+
+                {% if required_skills %}
+                    <ul class="skill-list">
+                        {% for skill in required_skills %}
+                            <li>{{ skill }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-message">
+                        No required skills are available for this career.
+                    </p>
+                {% endif %}
+            </section>
+
+            <section class="skill-group">
+                <h2 class="matched-title">Matched Skills</h2>
+
+                {% if matched_skills %}
+                    <ul class="skill-list">
+                        {% for skill in matched_skills %}
+                            <li class="matched">
+                                ✓ {{ skill }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-message">
+                        No matched skills yet. Add your skills to see your progress.
+                    </p>
+                {% endif %}
+            </section>
+
+            <section class="skill-group">
+                <h2 class="missing-title">Missing Skills</h2>
+
+                {% if missing_skills %}
+                    <ul class="skill-list">
+                        {% for skill in missing_skills %}
+                            <li class="missing">
+                                {{ skill }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-message">
+                        Great work! You have all the required skills.
+                    </p>
+                {% endif %}
+            </section>
+
+        </div>
+
+        <!-- AI Insights -->
+        <section class="analysis-card ai-section">
+            <h2>AI Skill Gap Insights</h2>
+
+            {% if ai_analysis %}
+                <div class="ai-result">{{ ai_analysis }}</div>
+            {% else %}
+                <p class="empty-message">
+                    AI analysis is currently unavailable.
+                    Please try again later.
+                </p>
+            {% endif %}
+        </section>
+
+        <a class="back-button"
+           href="{{ url_for('student_dashboard') }}">
+            ← Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

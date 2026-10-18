@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Edit Skill</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h2>Skill Gap Analyzer</h2>
+
+        <div>
+            <a href="/skills">Skills</a>
+            <a href="/student_dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+    </nav>
+
+
+    <div class="container">
+
+        <div class="skill-form-card">
+
+            <h1>Edit Skill</h1>
+
+            <p>
+                Update the skill information below.
+            </p>
+
+
+            <form method="POST">
+
+                <label>Skill Name</label>
+
+                <input type="text"
+                       name="skill_name"
+                       value="{{ skill[1] }}"
+                       required>
+
+
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    required>{{ skill[2] }}</textarea>
+
+
+                <button type="submit">
+                    Update Skill
+                </button>
+
+            </form>
+
+
+            <br>
+
+            <a href="/skills">
+                ← Back to Skills
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

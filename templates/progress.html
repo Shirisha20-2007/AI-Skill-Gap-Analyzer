@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievement & Progress | Skill Gap Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080b18;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #0d1224;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222b45;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 21px;
+        }
+
+        .navbar div {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .navbar a:hover {
+            color: #a5b4fc;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 40px 30px 55px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            color: #ffffff;
+            margin: 0 0 10px;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card,
+        .panel,
+        .skill-card {
+            background: #11182d;
+            border: 1px solid #222b45;
+            border-radius: 13px;
+            padding: 24px;
+        }
+
+        .stat-card {
+            min-width: 0;
+        }
+
+        .stat-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 0 0 12px;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .panel {
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            color: #f1f5f9;
+            font-size: 20px;
+            margin: 0 0 22px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .progress-info strong {
+            color: #ffffff;
+        }
+
+        .progress-info span {
+            color: #a5b4fc;
+            font-weight: bold;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #273149;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .readiness {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 9px;
+            background: #171f38;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .readiness strong {
+            color: #c4b5fd;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: -10px 0 22px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .skill-card {
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .skill-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .skill-name {
+            color: #f1f5f9;
+            font-size: 16px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .level {
+            color: #a5b4fc;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .skill-progress {
+            height: 8px;
+            background: #273149;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .skill-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+        }
+
+        .empty-message {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .achievement-card {
+            background: #0d1428;
+            border: 1px solid #303b59;
+            border-radius: 11px;
+            padding: 21px;
+            min-width: 0;
+        }
+
+        .achievement-card h3 {
+            color: #e0e7ff;
+            font-size: 17px;
+            margin: 0 0 12px;
+        }
+
+        .achievement-card p {
+            color: #cbd5e1;
+            line-height: 1.7;
+            font-size: 14px;
+            margin: 0 0 14px;
+        }
+
+        .achievement-card small {
+            color: #94a3b8;
+        }
+
+        .locked-card {
+            background: #0d1428;
+            border: 1px solid #30364a;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 13px;
+        }
+
+        .locked-card h3 {
+            color: #cbd5e1;
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .locked-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 13px 22px;
+            background: linear-gradient(110deg, #2563eb, #7c3aed);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                padding: 28px 18px 40px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-grid,
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 18px 20px;
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .navbar div {
+                gap: 16px;
+            }
+        }
+        
+/* Smooth hover effects for all cards */
+.stat-card,
+.skill-card,
+.achievement-card,
+.locked-card {
+    transition: transform 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+/* Summary cards */
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: #3b82f6;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+}
+
+/* Individual skill cards */
+.skill-card:hover {
+    transform: translateY(-4px);
+    border-color: #6366f1;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.12);
+}
+
+/* Earned achievement cards */
+.achievement-card:hover {
+    transform: translateY(-5px);
+    border-color: #8b5cf6;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.16);
+}
+
+/* Locked badge cards */
+.locked-card:hover {
+    transform: translateY(-4px);
+    border-color: #64748b;
+    box-shadow: 0 6px 18px rgba(148, 163, 184, 0.08);
+}
+
+/* Overall progress panel */
+.panel {
+    transition: border-color 0.25s ease;
+}
+
+.panel:hover {
+    border-color: #354263;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Skill Gap Analyzer</h2>
+
+        <div>
+            <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Achievement & Progress</h1>
+            <p>Track your career readiness, monitor skill development, and view the badges you have earned.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Career Progress</p>
+                <h2 class="stat-value">{{ percentage }}%</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Skills Selected</p>
+                <h2 class="stat-value">{{ total_skills }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Achievements Earned</p>
+                <h2 class="stat-value">{{ achievements|length }}</h2>
+            </div>
+
+        </div>
+
+       
+        <!-- Overall Career Progress -->
+        <section class="panel">
+            <h2>Overall Career Progress</h2>
+
+            <div class="progress-overview">
+
+                <div class="readiness-ring"
+                     style="--progress: {{ percentage|default(0)|int }}%;">
+                    <div class="ring-content">
+                        <span class="ring-value">
+                            {{ percentage|default(0)|int }}%
+                        </span>
+                        <span class="ring-label">Career Readiness</span>
+                    </div>
+                </div>
+
+                <div class="progress-details">
+
+                    <div class="progress-info">
+                        <strong>Required Skills Completed</strong>
+                        <span>{{ percentage }}%</span>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar"
+                             style="width: {{ percentage|default(0)|int }}%;">
+                        </div>
+                    </div>
+
+                    <p class="section-description" style="margin: 15px 0 0;">
+                        {{ completed }} out of {{ required }} required skills completed.
+                    </p>
+
+                    <div class="readiness">
+                        {% if percentage >= 75 %}
+                            <strong>Career Readiness: High</strong>
+                            <p>You are making strong progress toward your selected career.</p>
+                        {% elif percentage >= 50 %}
+                            <strong>Career Readiness: Moderate</strong>
+                            <p>You have made progress. Continue developing your remaining skills.</p>
+                        {% else %}
+                            <strong>Career Readiness: Getting Started</strong>
+                            <p>Keep learning and practising to improve your career readiness.</p>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Individual Skill Progress -->
+        <section class="panel">
+            <h2>My Skill Progress</h2>
+            <p class="section-description">
+                Your selected proficiency level for each skill.
+            </p>
+
+            {% if skills %}
+                <div class="skills-grid">
+
+                    {% for skill in skills %}
+                        <div class="skill-card">
+
+                            <div class="skill-top">
+                                <span class="skill-name">
+                                    {{ skill.skill_name }}
+                                </span>
+
+                                {% if skill.skill_level == "Beginner" %}
+                                    <span class="level">Beginner · 33%</span>
+                                {% elif skill.skill_level == "Intermediate" %}
+                                    <span class="level">Intermediate · 66%</span>
+                                {% elif skill.skill_level == "Advanced" %}
+                                    <span class="level">Advanced · 100%</span>
+                                {% endif %}
+                            </div>
+
+                            {% if skill.skill_level == "Beginner" %}
+                                <div class="skill-progress">
+                                    <div class="skill-progress-bar" style="width: 33%;"></div>
+                                </div>
+                            {% elif skill.skill_level == "Intermediate" %}
+                                <div class="skill-progress">
+                                    <div class="skill-progress-bar" style="width: 66%;"></div>
+                                </div>
+                            {% elif skill.skill_level == "Advanced" %}
+                                <div class="skill-progress">
+                                    <div class="skill-progress-bar" style="width: 100%;"></div>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    No skills selected yet. Select your skills and proficiency levels to start tracking your progress.
+                </p>
+            {% endif %}
+        </section>
+
+        
+        <!-- Next Steps -->
+        <section class="panel">
+            <h2>Next Steps</h2>
+            <p class="section-description">
+                Focus on these required skills to improve your career readiness.
+            </p>
+
+            {% if missing_skills %}
+                <div class="skills-grid">
+                    {% for skill in missing_skills %}
+                        <div class="skill-card">
+                            <div class="skill-top">
+                                <span class="skill-name">
+                                    {{ skill.skill_name }}
+                                </span>
+                                <span class="level">Not selected</span>
+                            </div>
+                            <p class="empty-message">
+                                Select this skill and update your proficiency level to track your progress.
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Excellent! You have selected all the required skills for your chosen career.
+                </p>
+            {% endif %}
+        </section>
+
+
+        <!-- Earned Achievements -->
+        <section class="panel">
+            <h2>My Achievements</h2>
+
+            {% if achievements %}
+                <div class="achievements-grid">
+
+                    {% for achievement in achievements %}
+                        <div class="achievement-card">
+
+                            <h3>{{ achievement.badge_name }}</h3>
+
+                            <p>{{ achievement.badge_description }}</p>
+
+                            <small>
+                                Earned on: {{ achievement.earned_date }}
+                            </small>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    No achievements earned yet. Continue developing your skills to unlock badges.
+                </p>
+            {% endif %}
+        </section>
+
+        
+        <!-- Locked Achievements -->
+        <section class="panel">
+            <h2>Locked Badges</h2>
+            <p class="section-description">
+                Complete these milestones to unlock more achievements.
+            </p>
+
+            {% set earned_badges = achievements | map(attribute='badge_name') | list %}
+
+            {% if 'Career Ready' not in earned_badges and percentage < 75 %}
+                <div class="locked-card">
+                    <h3>Career Ready</h3>
+                    <p>Complete 75% or more of your required skills.</p>
+                </div>
+            {% endif %}
+
+            {% if 'Skill Master' not in earned_badges and percentage < 100 %}
+                <div class="locked-card">
+                    <h3>Skill Master</h3>
+                    <p>Complete 100% of your required skills.</p>
+                </div>
+            {% endif %}
+
+            {% if 'Skill Explorer' not in earned_badges and total_skills < 3 %}
+                <div class="locked-card">
+                    <h3>Skill Explorer</h3>
+                    <p>Select at least 3 skills to unlock this badge.</p>
+                </div>
+            {% endif %}
+
+            {% if
+                ('Career Ready' in earned_badges or percentage >= 75)
+                and ('Skill Master' in earned_badges or percentage >= 100)
+                and ('Skill Explorer' in earned_badges or total_skills >= 3)
+            %}
+                <p class="empty-message">
+                    All badge milestones have been achieved!
+                </p>
+            {% endif %}
+        </section>
+
+
+        <a href="{{ url_for('student_dashboard') }}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

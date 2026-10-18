@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AI-Powered Skill Gap Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    
+
+
+    <!-- Hero Section -->
+
+    <main class="landing-page">
+
+        <div class="welcome-content">
+
+            <h1>AI-Powered Skill Gap Analyzer</h1>
+
+            <p>
+                Discover your skill gaps.
+                Explore career paths.
+                Identify the skills you need to achieve
+                your career goals.
+            </p>
+
+
+            <!-- Main Buttons -->
+
+            <div class="welcome-buttons">
+
+    <a href="{{ url_for('register') }}">
+        <button class="welcome-secondary">
+            Register
+        </button>
+    </a>
+
+    <a href="{{ url_for('login') }}">
+        <button class="welcome-secondary">
+            Login
+        </button>
+    </a>
+
+
+<a href="{{ url_for('admin_login') }}" >
+    <button class="welcome-secondary">
+        Admin Login
+    </button>
+</a>
+
+
+    
+
+
+
+
+
+
+</div>
+
+
+        <!-- Features -->
+
+        <section class="landing-features">
+
+            <h2>What Our System Provides</h2>
+
+            <div class="landing-feature-grid">
+
+
+                <!-- Feature 1 -->
+
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon">
+                        🎯
+                    </div>
+
+                    <h3>Career Management</h3>
+
+                    <p>
+                        Explore different career paths and select
+                        the career that matches your goals.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 2 -->
+
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon">
+                        🧠
+                    </div>
+
+                    <h3>AI Skill Gap Analysis</h3>
+
+                    <p>
+                        Identify your missing skills and understand
+                        what you need to improve for your chosen career.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 3 -->
+
+                <div class="landing-feature-card">
+
+                    <div class="feature-icon">
+                        🤖
+                    </div>
+
+                    <h3>Career Recommendation</h3>
+
+                    <p>
+                        Get intelligent career recommendations
+                        based on your selected skills.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

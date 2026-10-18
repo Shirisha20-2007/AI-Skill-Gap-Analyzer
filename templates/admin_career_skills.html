@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Skills | Admin</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080b18;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .admin-navbar {
+            background: #0d1224;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #252d45;
+        }
+
+        .admin-navbar h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .admin-navbar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 22px;
+            font-size: 14px;
+        }
+
+        .admin-navbar a:hover {
+            color: #818cf8;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 42px auto;
+            padding: 0 24px;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: #11182d;
+            border: 1px solid #252d45;
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 24px;
+        }
+
+        .career-name {
+            font-size: 23px;
+            color: #a5b4fc;
+            margin: 0 0 12px;
+        }
+
+        .description {
+            color: #94a3b8;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .skill-option {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 15px;
+            background: #0d1428;
+            border: 1px solid #29334e;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            min-width: 0;
+        }
+
+        .skill-option:hover {
+            border-color: #6366f1;
+            background: #151d38;
+        }
+
+        .skill-option:has(input:checked) {
+            border-color: #6366f1;
+            background: #1a2141;
+        }
+
+        .skill-option input {
+            width: 17px;
+            height: 17px;
+            accent-color: #6366f1;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .skill-option span {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            display: inline-block;
+            padding: 13px 21px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .primary-btn {
+            color: white;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border: none;
+            margin-top: 23px;
+        }
+
+        .secondary-btn {
+            color: #e2e8f0;
+            background: #202943;
+            border: 1px solid #34415e;
+        }
+
+        .primary-btn:hover,
+        .secondary-btn:hover {
+            opacity: 0.85;
+        }
+
+        .assigned-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .assigned-item {
+            padding: 15px;
+            background: #0d1428;
+            border: 1px solid #285b4a;
+            border-radius: 9px;
+            color: #86efac;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-message {
+            color: #94a3b8;
+            padding: 10px 0;
+        }
+
+        .bottom-actions {
+            margin: 10px 0 40px;
+        }
+
+        @media (max-width: 750px) {
+            .skills-grid,
+            .assigned-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .admin-navbar {
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            .admin-navbar a {
+                margin-left: 0;
+                margin-right: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .skills-grid,
+            .assigned-list {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 19px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="admin-navbar">
+        <h2>Skill Gap Analyzer</h2>
+
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_careers') }}">Careers</a>
+            <a href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="page-container">
+
+        <div class="page-heading">
+            <h1>Career–Skill Mapping</h1>
+            <p>
+                Assign the skills required for each career.
+                These mappings help the system identify students' skill gaps.
+            </p>
+        </div>
+
+        <section class="panel">
+            <h2 class="career-name">{{ career['career_name'] }}</h2>
+
+            <p class="description">
+                Select all the skills required for this career,
+                then save your changes.
+            </p>
+
+            <form method="POST">
+
+                <h3 class="section-title">Available Skills</h3>
+
+                {% if skills %}
+                    <div class="skills-grid">
+                        {% for skill in skills %}
+                            <label class="skill-option">
+                                <input
+                                    type="checkbox"
+                                    name="skills"
+                                    value="{{ skill['skill_id'] }}"
+                                    {% if skill['skill_id'] in selected_skill_ids %}
+                                        checked
+                                    {% endif %}
+                                >
+                                <span>{{ skill['skill_name'] }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Save Required Skills
+                    </button>
+                {% else %}
+                    <p class="empty-message">
+                        No skills available. Add skills in Skill Management first.
+                    </p>
+                {% endif %}
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h3 class="section-title">Assigned Skills</h3>
+
+            {% if assigned_skills %}
+                <div class="assigned-list">
+                    {% for skill in assigned_skills %}
+                        <div class="assigned-item">
+                            ✓ {{ skill['skill_name'] }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    No skills have been assigned to this career yet.
+                </p>
+            {% endif %}
+        </section>
+
+        <div class="bottom-actions">
+            <a href="{{ url_for('admin_careers') }}"
+               class="secondary-btn">
+                ← Back to Careers
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>

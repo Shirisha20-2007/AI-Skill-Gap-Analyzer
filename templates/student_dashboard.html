@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- =========================================
+         NAVIGATION BAR
+    ========================================= -->
+
+    <nav class="navbar">
+
+        <div>
+            <h2>Skill Gap Analyzer</h2>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('select_skills') }}">
+                Skills
+            </a>
+
+            <a href="{{ url_for('progress') }}">
+                Progress
+            </a>
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================================
+         DASHBOARD
+    ========================================= -->
+
+    <main class="student-dashboard">
+
+        <!-- =====================================
+             WELCOME SECTION
+        ===================================== -->
+
+        <section class="dashboard-welcome">
+
+            <div>
+
+                <p class="dashboard-label">
+                    STUDENT DASHBOARD
+                </p>
+
+                <h1>Welcome, {{ name }}!</h1>
+
+                <p class="dashboard-description">
+                    Track your skills, analyze your skill gaps,
+                    and monitor your progress towards your career goal.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             OVERVIEW CARDS
+        ===================================== -->
+
+        <section class="dashboard-overview">
+
+
+            <!-- CAREER GOAL -->
+
+            <!-- CAREER GOAL -->
+
+<div class="dashboard-card">
+
+    <div class="dashboard-card-heading">
+
+        <span class="card-label">
+            CAREER GOAL
+        </span>
+
+    </div>
+
+
+    {% if career %}
+
+        <h2 class="career-name">
+            {{ career['career_name'] }}
+        </h2>
+
+        <p class="card-description">
+            Your selected career path
+        </p>
+
+    {% else %}
+
+        <h2 class="career-name">
+            No Career Selected
+        </h2>
+
+        <p class="card-description">
+            No career has been selected yet.
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+            <!-- CAREER READINESS -->
+
+            {% if career %}
+
+            
+
+            <!-- SKILLS SUMMARY -->
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-card-heading">
+
+                    <span class="card-label">
+                        SKILLS SUMMARY
+                    </span>
+
+                </div>
+
+
+                <div class="skills-summary">
+
+                    <div class="summary-box">
+
+                        <strong>
+                            {{ completed_skills }}
+                        </strong>
+
+                        <span>
+                            Completed
+                        </span>
+
+                    </div>
+
+
+                    <div class="summary-box">
+
+                        <strong>
+                            {{ total_skills - completed_skills }}
+                        </strong>
+
+                        <span>
+                            Remaining
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =====================================
+             SKILL STATUS
+        ===================================== -->
+
+        {% if career and skill_details %}
+
+        <section class="dashboard-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <p class="section-label">
+                        SKILLS
+                    </p>
+
+                    <h2>
+                        Career Skill Status
+                    </h2>
+
+                    <p>
+                        Your current skill readiness for
+                        {{ career['career_name'] }}.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-skill-grid">
+
+                {% for skill in skill_details %}
+
+                <div class="dashboard-skill-item">
+
+                    <span class="skill-name">
+                        {{ skill['skill_name'] }}
+                    </span>
+
+
+                    {% if skill['status'] == 'Completed' %}
+
+                        <span class="skill-status completed">
+                            Completed
+                        </span>
+
+                    {% else %}
+
+                        <span class="skill-status missing">
+                            Missing
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- =====================================
+             READINESS MESSAGE
+        ===================================== -->
+
+        {% if career %}
+
+        <section class="readiness-banner">
+
+            <div>
+
+                <p class="section-label">
+                    CAREER READINESS
+                </p>
+
+
+                {% if progress == 100 %}
+
+                    <h2>
+                        You are career ready!
+                    </h2>
+
+                    <p>
+                        Excellent work. You have completed all
+                        the required skills for your selected career.
+                    </p>
+
+                {% elif progress >= 70 %}
+
+                    <h2>
+                        You are almost career ready.
+                    </h2>
+
+                    <p>
+                        Great progress. Continue developing your
+                        remaining skills to reach your career goal.
+                    </p>
+
+                {% elif progress >= 40 %}
+
+                    <h2>
+                        Keep building your skills.
+                    </h2>
+
+                    <p>
+                        You are making good progress. Continue
+                        developing the skills required for your career.
+                    </p>
+
+                {% else %}
+
+                    <h2>
+                        Start building your career skills.
+                    </h2>
+
+                    <p>
+                        Focus on the required skills and gradually
+                        improve your career readiness.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="readiness-score">
+                {{ progress }}%
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- =====================================
+             DASHBOARD ACTIONS
+        ===================================== -->
+
+        <section class="dashboard-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <p class="section-label">
+                        CAREER DEVELOPMENT
+                    </p>
+
+                    <h2>
+                        Continue Your Career Journey
+                    </h2>
+
+                    <p>
+                        Use these tools to develop your skills
+                        and understand your career readiness.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-action-grid">
+
+                <!-- CAREER MANAGEMENT -->
+<div class="dashboard-action-card">
+
+    <div class="action-icon">
+        Career
+    </div>
+
+    <h3>
+        Career Management
+    </h3>
+
+    <p>
+        Explore available career paths and select or update
+        your career goal according to your interests.
+    </p>
+
+    <a href="{{ url_for('careers') }}">
+        <button>
+            Manage Career
+        </button>
+    </a>
+
+</div>
+
+<!-- SKILL MANAGEMENT -->
+
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">
+                        Skills
+                    </div>
+
+                    <h3>
+                        Skill Management
+                    </h3>
+
+                    <p>
+                        Add your skills and update your proficiency
+                        level from Beginner to Advanced.
+                    </p>
+
+                    <a href="{{ url_for('select_skills') }}">
+                        <button>
+                            Manage Skills
+                        </button>
+                    </a>
+
+                </div>
+
+
+
+                <!-- AI SKILL GAP -->
+
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">
+                        AI
+                    </div>
+
+                    <h3>
+                        AI Skill Gap Analysis
+                    </h3>
+
+                    <p>
+                        Identify your missing skills and understand
+                        what you need to improve for your career.
+                    </p>
+
+                    <a href="{{ url_for('skill_gap') }}">
+                        <button>
+                            Analyze Skill Gap
+                        </button>
+                    </a>
+
+                </div>
+
+
+                
+
+
+                <!-- CAREER RECOMMENDATION -->
+
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">
+                        Career
+                    </div>
+
+                    <h3>
+                        Career Recommendation
+                    </h3>
+
+                    <p>
+                        Get an intelligent career recommendation
+                        based on your selected skills.
+                    </p>
+
+                    <a href="{{ url_for('recommendation') }}">
+                        <button>
+                            Get Recommendation
+                        </button>
+                    </a>
+
+                </div>
+
+
+                <!-- PROGRESS -->
+
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">
+                        Progress
+                    </div>
+
+                    <h3>
+                        Progress & Achievements
+                    </h3>
+
+                    <p>
+                        Track your skill progress and view your
+                        achievements and unlocked badges.
+                    </p>
+
+                    <a href="{{ url_for('progress') }}">
+                        <button>
+                            View Progress
+                        </button>
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
