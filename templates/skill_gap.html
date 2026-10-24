@@ -13,8 +13,8 @@
     <style>
         body {
             margin: 0;
-            background: #080b18;
-            color: #f1f5f9;
+            background: #f3f6fc;
+            color: #1e293b;
             font-family: Arial, sans-serif;
         }
 
@@ -33,35 +33,33 @@
         }
 
         .analysis-header p {
-            color: #a6b0c5;
+            color: #64748b;
             font-size: 15px;
             line-height: 1.7;
             margin: 0;
         }
 
         .career-banner {
-            background: linear-gradient(120deg, #17264a, #21183f);
-            border: 1px solid #35416b;
-            padding: 22px 26px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-
+    background: linear-gradient(120deg, #eff6ff, #f5f3ff);
+    border: 1px solid #dbeafe;
+    padding: 22px 26px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
         .career-label {
-            color: #aebbd3;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
 
-        .career-name {
-            color: #ffffff;
-            font-size: 21px;
-            font-weight: 700;
-        }
-
+.career-name {
+    color: #1e293b;
+    font-size: 21px;
+    font-weight: 700;
+}
         .analysis-card {
-            background: #11182d;
-            border: 1px solid #242d46;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 14px;
             padding: 26px;
             margin-bottom: 22px;
@@ -70,7 +68,7 @@
         .analysis-card h2 {
             margin: 0 0 20px;
             font-size: 19px;
-            color: #f8fafc;
+            color: #0f172a;
         }
 
         /* Score section */
@@ -92,7 +90,7 @@
         }
 
         .score-description {
-            color: #aebbd3;
+            color: #64748b;
             font-size: 14px;
             line-height: 1.8;
         }
@@ -100,7 +98,7 @@
         .progress-track {
             height: 9px;
             width: 100%;
-            background: #273149;
+            background: #e2e8f0;
             border-radius: 10px;
             overflow: hidden;
             margin-top: 14px;
@@ -110,7 +108,7 @@
             height: 100%;
             width: {{ skill_score|default(0)|int }}%;
             max-width: 100%;
-            background: linear-gradient(90deg, #2563eb, #8b5cf6);
+            background : linear-gradient(90deg, #2563eb, #8b5cf6);
             border-radius: 10px;
         }
 
@@ -122,8 +120,8 @@
         }
 
         .skill-group {
-            background: #0c1326;
-            border: 1px solid #28334d;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 20px;
             min-width: 0;
@@ -135,15 +133,15 @@
         }
 
         .required-title {
-            color: #c4b5fd;
+            color: #7c3aed;
         }
 
         .matched-title {
-            color: #86efac;
+            color: #15803d;
         }
 
         .missing-title {
-            color: #fda4af;
+            color:#dc2626;
         }
 
         .skill-list {
@@ -154,7 +152,7 @@
 
         .skill-list li {
             padding: 11px 0;
-            border-bottom: 1px solid #222d45;
+            border-bottom: 1px solid #e2e8f0;
             font-size: 14px;
             line-height: 1.6;
             overflow-wrap: anywhere;
@@ -165,11 +163,11 @@
         }
 
         .matched {
-            color: #86efac;
+            color: #15803d;
         }
 
         .missing {
-            color: #fda4af;
+            color: #dc2626;
         }
 
         .empty-message {
@@ -184,11 +182,11 @@
         }
 
         .ai-result {
-            background: #0b1224;
+            background:#f8fafc;
             border: 1px solid #28334d;
             padding: 22px;
             border-radius: 10px;
-            color: #d5dced;
+            color: #475569;
             font-size: 14px;
             line-height: 1.9;
             white-space: pre-line;

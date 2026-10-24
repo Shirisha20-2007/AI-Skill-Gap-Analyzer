@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,24 +11,24 @@
 
     <style>
         body {
-            background: #080b18;
-            color: #e5e7eb;
+            background: #f3f6fc;
+            color: #334155;
             margin: 0;
             font-family: Arial, sans-serif;
         }
 
         .navbar {
-            background: #0d1224;
+            background: #ffffff;
             padding: 20px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #222b45;
+            border-bottom: 1px solid #dbe4f0;
         }
 
         .navbar h2 {
             margin: 0;
-            color: #ffffff;
+            color: #172554;
             font-size: 21px;
         }
 
@@ -39,13 +38,13 @@
         }
 
         .navbar a {
-            color: #cbd5e1;
+            color: #475569;
             text-decoration: none;
             font-size: 14px;
         }
 
         .navbar a:hover {
-            color: #a5b4fc;
+            color: #2563eb;
         }
 
         .recommendation-container {
@@ -61,25 +60,25 @@
         .page-heading h1 {
             font-size: 30px;
             margin: 0 0 10px;
-            color: #ffffff;
+            color: #172554;
         }
 
         .page-heading p {
-            color: #94a3b8;
+            color: #64748b;
             margin: 0;
             line-height: 1.7;
         }
 
         .recommendation-hero {
-            background: linear-gradient(120deg, #172554, #312e81);
-            border: 1px solid #373b80;
+            background: linear-gradient(120deg, #eff6ff, #f3e8ff);
+            border: 1px solid #dbe4f0;
             border-radius: 16px;
             padding: 32px;
             margin-bottom: 25px;
         }
 
         .eyebrow {
-            color: #c4b5fd;
+            color: #7c3aed;
             font-size: 12px;
             font-weight: bold;
             letter-spacing: 1.5px;
@@ -88,13 +87,13 @@
         }
 
         .recommendation-hero h2 {
-            color: #ffffff;
+            color: #172554;
             font-size: 29px;
             margin: 0 0 14px;
         }
 
         .recommendation-hero p {
-            color: #dbeafe;
+            color: #475569;
             line-height: 1.8;
             margin: 0;
             max-width: 760px;
@@ -108,15 +107,16 @@
         }
 
         .recommendation-card {
-            background: #11182d;
-            border: 1px solid #222b45;
+            background: #ffffff;
+            border: 1px solid #dbe4f0;
             border-radius: 14px;
             padding: 25px;
             min-width: 0;
+            box-shadow: 0 4px 14px rgba(23, 37, 84, 0.04);
         }
 
         .recommendation-card h2 {
-            color: #f1f5f9;
+            color: #172554;
             font-size: 18px;
             margin: 0 0 20px;
         }
@@ -131,9 +131,9 @@
         }
 
         .skill-list li {
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: #cbd5e1;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
             border-radius: 7px;
             padding: 9px 12px;
             font-size: 13px;
@@ -141,22 +141,22 @@
         }
 
         .missing-list li {
-            background: #2a1b2b;
-            border-color: #553047;
-            color: #f0abfc;
+            background: #fff1f2;
+            border-color: #fecdd3;
+            color: #be123c;
         }
 
         .success-message {
-            background: #102b27;
-            border: 1px solid #1e6252;
-            color: #a7f3d0;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
             border-radius: 9px;
             padding: 15px;
             line-height: 1.7;
         }
 
         .empty-message {
-            color: #94a3b8;
+            color: #64748b;
             line-height: 1.7;
         }
 
@@ -176,10 +176,10 @@
             position: relative;
             padding: 15px 18px 15px 55px;
             margin-bottom: 12px;
-            background: #0d1428;
-            border: 1px solid #25304b;
+            background: #f8faff;
+            border: 1px solid #dbe4f0;
             border-radius: 9px;
-            color: #cbd5e1;
+            color: #334155;
             line-height: 1.6;
         }
 
@@ -195,8 +195,8 @@
             align-items: center;
             justify-content: center;
             border-radius: 7px;
-            background: #312e81;
-            color: #ddd6fe;
+            background: #ede9fe;
+            color: #6d28d9;
             font-size: 12px;
             font-weight: bold;
         }
@@ -253,10 +253,8 @@
 </head>
 
 <body>
-
     <nav class="navbar">
         <h2>Skill Gap Analyzer</h2>
-
         <div>
             <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
             <a href="{{ url_for('logout') }}">Logout</a>
@@ -264,27 +262,23 @@
     </nav>
 
     <main class="recommendation-container">
-
         <div class="page-heading">
             <h1>Career Recommendations</h1>
             <p>Explore your recommended career, evaluate your skills, and plan your next learning steps.</p>
         </div>
 
-        
-<section class="recommendation-hero">
-    <p class="eyebrow">Your Chosen Career</p>
-    <h2>{{ career }}</h2>
-    <p>
-        This is your selected career goal. Review your required skills,
-        identify the skills you need to develop, and follow the roadmap
-        below to work toward your career goal.
-    </p>
-</section>
-
+        <section class="recommendation-hero">
+            <p class="eyebrow">Your Chosen Career</p>
+            <h2>{{ career }}</h2>
+            <p>
+                This is your selected career goal. Review your required skills,
+                identify the skills you need to develop, and follow the roadmap
+                below to work toward your career goal.
+            </p>
+        </section>
 
         <div class="section-grid">
-
-            
+            <section class="recommendation-card">
                 <h2>Your Selected Skills</h2>
 
                 {% if selected_skills %}
@@ -294,7 +288,7 @@
                         {% endfor %}
                     </ul>
                 {% else %}
-                  <section class="re  <p class="empty-message">You haven't selected any skills yet.</p>
+                    <p class="empty-message">You haven't selected any skills yet.</p>
                 {% endif %}
             </section>
 
@@ -323,7 +317,8 @@
                     </ul>
                 {% else %}
                     <div class="success-message">
-                        You have all the required skills for this career. Keep practising and improving your expertise!
+                        You have all the required skills for this career.
+                        Keep practising and improving your expertise!
                     </div>
                 {% endif %}
             </section>
@@ -335,7 +330,6 @@
                     any missing skills to prepare for your target career.
                 </p>
             </section>
-
         </div>
 
         <section class="recommendation-card career-path-card">
@@ -351,27 +345,24 @@
                 <p class="empty-message">Your career roadmap is not available yet.</p>
             {% endif %}
         </section>
-        
-{% if recommended_career and recommended_career != career %}
-<section class="recommendation-card" style="margin-bottom: 25px;">
-    <p class="eyebrow">Optional Career Suggestion</p>
-    <h2>{{ recommended_career }}</h2>
-    <p class="empty-message">
-        Based on your current skills, you may also explore this career
-        as an alternative. Your chosen career and its roadmap remain
-        your main focus.
-    </p>
-</section>
-{% endif %}
 
+        {% if recommended_career and recommended_career != career %}
+            <section class="recommendation-card" style="margin-bottom: 25px;">
+                <p class="eyebrow">Optional Career Suggestion</p>
+                <h2>{{ recommended_career }}</h2>
+                <p>
+                    Based on your current skills, you may also explore this career
+                    as an alternative. Your chosen career and its roadmap remain
+                    your main focus.
+                </p>
+            </section>
+        {% endif %}
 
         <div class="bottom-actions">
             <a class="back-button" href="{{ url_for('student_dashboard') }}">
                 Back to Dashboard
             </a>
         </div>
-
     </main>
-
 </body>
 </html>

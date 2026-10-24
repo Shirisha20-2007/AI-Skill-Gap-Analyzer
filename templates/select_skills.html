@@ -14,12 +14,11 @@
     <style>
         body {
             margin: 0;
-            background: #080b18;
-            color: #f1f5f9;
+            background: #f3f6fc;
+            color: #334155;
             font-family: Arial, sans-serif;
         }
 
-        /* Page layout */
         .select-skills-page {
             width: min(1050px, 92%);
             margin: 42px auto;
@@ -32,24 +31,24 @@
         .skills-heading h1 {
             margin: 0 0 12px;
             font-size: 30px;
-            color: #ffffff;
+            color: #172554;
         }
 
         .skills-heading p {
             margin: 0;
-            color: #a6b0c5;
+            color: #64748b;
             font-size: 15px;
             line-height: 1.7;
         }
 
         .skills-panel {
-            background: #11182d;
-            border: 1px solid #242d46;
+            background: #ffffff;
+            border: 1px solid #dbe4f0;
             border-radius: 14px;
             padding: 12px 26px;
+            box-shadow: 0 8px 24px rgba(23, 37, 84, 0.05);
         }
 
-        /* Individual skill row */
         .skill-selection {
             display: grid;
             grid-template-columns: minmax(0, 1fr) 245px;
@@ -57,7 +56,7 @@
             gap: 24px;
             min-height: 88px;
             padding: 16px 8px;
-            border-bottom: 1px solid #28324b;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .skill-selection:last-of-type {
@@ -75,18 +74,17 @@
             width: 17px;
             height: 17px;
             flex-shrink: 0;
-            accent-color: #6366f1;
+            accent-color: #2563eb;
             cursor: pointer;
         }
 
         .skill-name label {
-            color: #f1f5f9;
+            color: #334155;
             font-size: 15px;
             line-height: 1.6;
             cursor: pointer;
         }
 
-        /* Proficiency on the right */
         .skill-level {
             display: flex;
             align-items: center;
@@ -95,7 +93,7 @@
         }
 
         .skill-level label {
-            color: #aebbd3;
+            color: #64748b;
             font-size: 13px;
             white-space: nowrap;
         }
@@ -103,19 +101,19 @@
         .skill-level select {
             width: 140px;
             padding: 10px 12px;
-            background: #0b1224;
-            color: #e2e8f0;
-            border: 1px solid #34415e;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
             font-size: 13px;
             outline: none;
         }
 
         .skill-level select:focus {
-            border-color: #6366f1;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
         }
 
-        /* Form buttons */
         .form-actions {
             display: flex;
             align-items: center;
@@ -146,9 +144,9 @@
         }
 
         .form-actions a {
-            color: #cbd5e1;
-            background: #1a2339;
-            border: 1px solid #34415e;
+            color: #475569;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
         }
 
         .form-actions button:hover,
@@ -156,7 +154,6 @@
             opacity: 0.85;
         }
 
-        /* Smaller screens */
         @media (max-width: 650px) {
             .select-skills-page {
                 width: 94%;
@@ -195,7 +192,6 @@
 
 <body>
 
-    <!-- Navigation Bar -->
     <nav class="navbar">
         <h2>Skill Gap Analyzer</h2>
 
@@ -205,7 +201,6 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="select-skills-page">
 
         <header class="skills-heading">
@@ -217,7 +212,6 @@
             </p>
         </header>
 
-        <!-- Skills Panel -->
         <section class="skills-panel">
 
             <form method="POST">
@@ -226,7 +220,6 @@
 
                 <div class="skill-selection">
 
-                    <!-- Skill Name -->
                     <div class="skill-name">
 
                         <input type="checkbox"
@@ -243,7 +236,6 @@
 
                     </div>
 
-                    <!-- Proficiency Level -->
                     <div class="skill-level">
 
                         <label for="level_{{ skill[0] }}">
@@ -282,7 +274,6 @@
 
                 {% endfor %}
 
-                <!-- Actions -->
                 <div class="form-actions">
 
                     <button type="submit">

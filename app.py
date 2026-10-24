@@ -267,6 +267,7 @@ def admin_careers():
         careers=careers
     )
 
+
 @app.route('/admin_skills', methods=['GET', 'POST'])
 def admin_skills():
 
@@ -277,9 +278,22 @@ def admin_skills():
     cursor = connection.cursor(dictionary=True)
 
     if request.method == 'POST':
-        skill_name = request.form['skill_name'].strip()
 
-        if skill_name:
+        skill_name = request.form.get(
+            'skill_name', ''
+        ).strip()
+
+        skill_description = request.form.get(
+            'skill_description', ''
+        ).strip()
+
+        if not skill_name:
+            flash('Please enter a skill name.')
+
+        elif not skill_description:
+            flash('Please enter a skill description.')
+
+        else:
             cursor.execute("""
                 SELECT skill_id
                 FROM skills
@@ -290,16 +304,16 @@ def admin_skills():
 
             if existing_skill:
                 flash('This skill already exists.')
+
             else:
                 cursor.execute("""
-                    INSERT INTO skills (skill_name)
-                    VALUES (%s)
-                """, (skill_name,))
+                    INSERT INTO skills
+                    (skill_name, skill_description)
+                    VALUES (%s, %s)
+                """, (skill_name, skill_description))
 
                 connection.commit()
                 flash('Skill added successfully!')
-        else:
-            flash('Please enter a skill name.')
 
         cursor.close()
         connection.close()
@@ -307,7 +321,7 @@ def admin_skills():
         return redirect(url_for('admin_skills'))
 
     cursor.execute("""
-        SELECT skill_id, skill_name
+        SELECT skill_id, skill_name, skill_description
         FROM skills
         ORDER BY skill_id DESC
     """)
@@ -321,6 +335,7 @@ def admin_skills():
         'admin_skills.html',
         skills=skills
     )
+
 
 @app.route('/admin_delete_skill/<int:skill_id>')
 def admin_delete_skill(skill_id):
@@ -357,6 +372,7 @@ def admin_delete_skill(skill_id):
     flash('Skill deleted successfully!')
 
     return redirect(url_for('admin_skills'))
+
 
 @app.route('/admin_career_skills/<int:career_id>', methods=['GET', 'POST'])
 def admin_career_skills(career_id):
