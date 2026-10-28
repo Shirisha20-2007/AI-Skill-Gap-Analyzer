@@ -222,6 +222,48 @@
             opacity: 0.9;
         }
 
+        
+        .job-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .job-card {
+            border: 1px solid #dbe4f0;
+            border-radius: 12px;
+            padding: 20px;
+            background: #f8faff;
+            min-width: 0;
+        }
+
+        .job-card h3 {
+            color: #172554;
+            font-size: 17px;
+            line-height: 1.5;
+            margin: 0 0 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .job-card p {
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .job-card .back-button {
+            margin-top: 8px;
+        }
+
+        @media (max-width: 700px) {
+            .job-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
         @media (max-width: 700px) {
             .navbar {
                 padding: 18px 20px;
@@ -356,6 +398,9 @@
                     your main focus.
                 </p>
             </section>
+            
+        
+
         {% endif %}
 
         <div class="bottom-actions">

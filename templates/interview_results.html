@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Results</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .results-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        .result-card, .summary-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .answer-text {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback {
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .results-container a {
+            color: #2563eb;
+        }
+        
+        .interview-score-circle {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #7c3aed calc(var(--score) * 1%),
+                #e2e8f0 0
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px auto;
+        }
+
+        .interview-score-inner {
+            width: 188px;
+            height: 188px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .interview-score-percentage {
+            font-size: 44px;
+            font-weight: 700;
+            color: #172554;
+            line-height: 1.2;
+        }
+
+        .interview-score-label {
+            margin-top: 14px;
+            font-size: 16px;
+            color: #64748b;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="results-container">
+
+        <h1>AI Mock Interview Results</h1>
+        <p>Career: <strong>{{ career }}</strong></p>
+        
+{% if evaluation_mode == "Basic" %}
+<div style="background: #fff7ed; color: #9a3412;
+            padding: 12px; border-radius: 8px; margin: 15px 0;">
+    <strong>Basic Evaluation Mode</strong>
+    <p>
+        AI evaluation was unavailable. This score measures
+        answer length, not technical correctness.
+    </p>
+</div>
+{% else %}
+<div style="background: #f0fdf4; color: #166534;
+            padding: 12px; border-radius: 8px; margin: 15px 0;">
+    <strong>AI Evaluation</strong>
+    <p>Your answers were evaluated by AI.</p>
+</div>
+{% endif %}
+
+
+        <div class="summary-card">
+            <h2>Your Overall Score</h2>
+
+            
+<div class="interview-score-circle"
+     style="--score: {{ evaluation.percentage }};">
+
+    <div class="interview-score-inner">
+        <div class="interview-score-percentage">
+            {{ evaluation.percentage }}%
+        </div>
+
+        <div class="interview-score-label">
+            Interview Score
+        </div>
+    </div>
+
+</div>
+
+
+            <p>
+                Score: {{ evaluation.total_score }} /
+                {{ evaluation.max_score }}
+            </p>
+
+            <p class="feedback">
+                {{ evaluation.overall_feedback }}
+            </p>
+        </div>
+
+        <div class="summary-card">
+            <h2> Your Strengths</h2>
+
+            {% if evaluation.strengths %}
+                <ul>
+                    {% for strength in evaluation.strengths %}
+                        <li>{{ strength }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No strengths were provided.</p>
+            {% endif %}
+        </div>
+
+        <div class="summary-card">
+            <h2>Areas for Improvement</h2>
+
+            {% if evaluation.improvements %}
+                <ul>
+                    {% for improvement in evaluation.improvements %}
+                        <li>{{ improvement }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No improvement suggestions were provided.</p>
+            {% endif %}
+        </div>
+
+        <h2>Question-by-Question Evaluation</h2>
+
+        {% for result in evaluation.results %}
+            <div class="result-card">
+                <h3>Question {{ loop.index }}</h3>
+
+                <p><strong>{{ result.question }}</strong></p>
+
+                <p><strong>Your Answer:</strong></p>
+                <div class="answer-text">{{ result.answer }}</div>
+
+                <p>
+                    <strong>Score:</strong>
+                    {{ result.score }} / 10
+                </p>
+
+                <p class="feedback">
+                    <strong>AI Feedback:</strong>
+                    {{ result.feedback }}
+                </p>
+            </div>
+        {% endfor %}
+
+        <p>
+            <a href="{{ url_for('interview') }}">
+                Try Another Interview
+            </a>
+        </p>
+
+        <p>
+            <a href="{{ url_for('recommendation') }}">
+                Back to Career Recommendations
+            </a>
+        </p>
+
+    </div>
+</body>
+</html>

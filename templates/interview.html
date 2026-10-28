@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mock Interview</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .interview-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-card label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .question-card textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font: inherit;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="interview-container">
+        <h1>AI Mock Interview</h1>
+        <p>Career: <strong>{{ career }}</strong></p>
+        <p>Answer all 5 questions. Your answers will be evaluated by AI.</p>
+
+        <form action="{{ url_for('evaluate_interview') }}" method="POST">
+
+            {% for question in questions %}
+                <div class="question-card">
+                    <label for="answer_{{ loop.index }}">
+                        Question {{ loop.index }}: {{ question }}
+                    </label>
+
+                    <input type="hidden"
+                           name="questions[]"
+                           value="{{ question }}">
+
+                    <textarea
+                        id="answer_{{ loop.index }}"
+                        name="answers[]"
+                        placeholder="Write your answer here..."
+                        required></textarea>
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                Submit Answers for AI Evaluation
+            </button>
+
+        </form>
+
+        <p>
+            <a href="{{ url_for('recommendation') }}">
+                Back to Career Recommendations
+            </a>
+        </p>
+    </div>
+
+</body>
+</html>

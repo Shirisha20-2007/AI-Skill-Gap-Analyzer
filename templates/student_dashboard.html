@@ -17,7 +17,7 @@
     <nav class="navbar">
 
         <div>
-        <h2>Skill Gap Analyzer</h2>
+            <h2>Skill Gap Analyzer</h2>
         </div>
 
         <div class="nav-links">
@@ -471,8 +471,61 @@
 
                 </div>
 
+              
+                <!-- JOB OPPORTUNITIES -->
 
-            </div>
+                <div class="dashboard-action-card">
+
+                    <div class="action-icon">
+                        Jobs
+                    </div>
+
+                    <h3>
+                        Job Opportunities
+                    </h3>
+
+                    <p>
+                        Explore real job openings related to your
+                        selected career and find application links.
+                    </p>
+
+                    <a href="{{ url_for('jobs') }}">
+                        <button>
+                            Explore Jobs
+                        </button>
+                    </a>
+
+                </div>
+             
+                
+
+                
+<!-- AI MOCK INTERVIEW -->
+
+<div class="dashboard-action-card">
+
+    <div class="action-icon">
+        AI
+    </div>
+
+    <h3>
+        AI Mock Interview
+    </h3>
+
+    <p>
+        Practice interview questions and get AI feedback.
+    </p>
+
+    <a href="{{ url_for('interview') }}">
+        <button>
+            Start Interview
+        </button>
+    </a>
+
+</div>
+
+
+        </div>
 
         </section>
 

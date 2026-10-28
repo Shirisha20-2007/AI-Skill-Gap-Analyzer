@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 import joblib
 from dotenv import load_dotenv
 import os
+import requests
+import json
 import time
 from google import genai
 
@@ -9,6 +11,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from database.db import get_db_connection
 
 load_dotenv()
+
+JSEARCH_API_KEY = os.getenv("JSEARCH_API_KEY")
+JSEARCH_API_HOST = "jsearch.p.rapidapi.com"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
@@ -20,6 +25,49 @@ model = joblib.load("ml_model/career_model.pkl")
 
 
 app.secret_key = "skill_gap_secret_key"
+
+
+
+def fetch_jobs(search_query, location="Bengaluru, Karnataka, India"):
+    if not JSEARCH_API_KEY:
+        print("JSearch API key is missing.")
+        return None
+
+    url = f"https://{JSEARCH_API_HOST}/search-v2"
+
+    headers = {
+        "X-RapidAPI-Key": JSEARCH_API_KEY,
+        "X-RapidAPI-Host": JSEARCH_API_HOST
+    }
+
+    params = {
+        "query": f"{search_query} jobs in {location}",
+        "page": "1",
+        "num_pages": "1",
+        "country": "in"
+    }
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            params=params,
+            timeout=20
+        )
+        response.raise_for_status()
+
+        result = response.json().get("data", {})
+
+        if isinstance(result, dict):
+            result = result.get("jobs", [])
+
+        return result if isinstance(result, list) else []
+
+    except (requests.RequestException, ValueError) as error:
+        print("JSearch API error:", error)
+        return None
+
+
 
 def admin_required():
     if 'admin' not in session:
@@ -603,10 +651,12 @@ def student_dashboard():
     skill_details=skill_details
 )
 
-@app.route('/logout')
+
+@app.route("/logout")
 def logout():
-    session.pop('user', None)
-    return redirect(url_for('login'))
+    session.clear()
+    return redirect(url_for("login"))
+
 
 
 @app.route("/careers")
@@ -1292,10 +1342,31 @@ def recommendation():
         columns=feature_names
     )
 
-    # Predict an alternative career using ML
-    prediction = model.predict(student_input)
-    recommended_career = prediction[0]
+        # Predict an alternative career using ML
+    prediction = model.predict(student_input)[0]
 
+    # If the predicted career is the selected career,
+    # choose the next-best alternative from the model
+    if prediction == selected_career:
+        probabilities = model.predict_proba(student_input)[0]
+        classes = model.classes_
+
+        ranked_careers = sorted(
+            zip(classes, probabilities),
+            key=lambda item: item[1],
+            reverse=True
+        )
+
+        recommended_career = next(
+            (
+                career_name
+                for career_name, probability in ranked_careers
+                if career_name != selected_career
+            ),
+            None
+        )
+    else:
+        recommended_career = prediction
     # Required skills for all 15 careers
     career_skills = {
 
@@ -1515,6 +1586,7 @@ def recommendation():
     # Use the student's selected career for the main roadmap
     required_skills = career_skills.get(selected_career, [])
     career_path = career_paths.get(selected_career, [])
+    
 
     # Find missing skills for the selected career
     selected_skill_lookup = {
@@ -1536,9 +1608,55 @@ def recommendation():
         required_skills=required_skills,
         missing_skills=missing_skills,
         career_path=career_path
+        )
+
+
+@app.route("/jobs")
+def jobs():
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(
+            "SELECT career_id FROM users WHERE email = %s",
+            (session["user"],)
+        )
+        user = cursor.fetchone()
+
+        if not user or not user[0]:
+            flash("Please select a career before viewing job opportunities.")
+            return redirect(url_for("student_dashboard"))
+
+        cursor.execute(
+            "SELECT career_name FROM careers WHERE career_id = %s",
+            (user[0],)
+        )
+        career_row = cursor.fetchone()
+
+        if not career_row:
+            flash("Your selected career was not found.")
+            return redirect(url_for("student_dashboard"))
+
+        selected_career = career_row[0]
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    job_listings = fetch_jobs(selected_career)
+
+    return render_template(
+        "jobs.html",
+        career=selected_career,
+        jobs=job_listings or [],
+        api_error=job_listings is None
     )
 
-
+    
+    
 
 @app.route('/progress')
 def progress():
@@ -1701,5 +1819,330 @@ def progress():
         db.close()
 
 
+# ---------------- AI MOCK INTERVIEW HELPERS ----------------
+
+def load_interview_questions():
+    """Load fallback interview questions from the JSON file."""
+    file_path = os.path.join(
+        app.root_path, "data", "interview_questions.json"
+    )
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def generate_interview_questions(career_name, number_of_questions=5):
+    """Generate career-specific questions using Gemini."""
+    try:
+        prompt = f"""
+        Generate exactly {number_of_questions} open-ended mock interview
+        questions for a beginner preparing for a {career_name} job.
+
+        Return ONLY a valid JSON array of strings.
+        Do not include answers, numbering, or markdown.
+
+        Example:
+        ["What is SQL?", "Explain data cleaning."]
+        """
+
+        response = client.models.generate_content(
+            model="gemini-3.6-flash",
+            contents=prompt
+        )
+
+        response_text = response.text.strip()
+
+        # Remove markdown code fences if Gemini adds them.
+        if response_text.startswith("```"):
+            response_text = response_text.split("\n", 1)[1]
+            response_text = response_text.rsplit("```", 1)[0].strip()
+
+        questions = json.loads(response_text)
+
+        if isinstance(questions, list) and questions:
+            questions = [
+                question for question in questions
+                if isinstance(question, str) and question.strip()
+            ]
+            if questions:
+                return questions[:number_of_questions]
+
+    except Exception as error:
+        print("Gemini question generation failed:", error)
+
+    # Fallback: use the local JSON question bank.
+    try:
+        question_bank = load_interview_questions()
+
+        if career_name in question_bank:
+            questions = question_bank[career_name]
+        else:
+            matching_key = next(
+                (
+                    key for key in question_bank
+                    if key.strip().casefold()
+                    == career_name.strip().casefold()
+                ),
+                None
+            )
+            questions = question_bank.get(matching_key, []) if matching_key else []
+
+        return questions[:number_of_questions]
+
+    except Exception as error:
+        print("Could not load fallback questions:", error)
+        return []
+
+
+# ---------------- AI MOCK INTERVIEW ROUTE ----------------
+
+@app.route("/interview")
+def interview():
+
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        # Get the student's selected career
+        cursor.execute("""
+            SELECT c.career_name
+            FROM users u
+            JOIN careers c ON u.career_id = c.career_id
+            WHERE u.email = %s
+        """, (session["user"],))
+
+        career_row = cursor.fetchone()
+
+        if not career_row:
+            flash("Please select a career before starting an interview.")
+            return redirect(url_for("student_dashboard"))
+
+        career_name = career_row[0]
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    # Generate five career-specific interview questions
+    questions = generate_interview_questions(
+        career_name,
+        number_of_questions=5
+    )
+
+    if not questions:
+        flash("Interview questions could not be loaded. Please try again.")
+        return redirect(url_for("student_dashboard"))
+
+    return render_template(
+        "interview.html",
+        career=career_name,
+        questions=questions
+    )
+
+
+
+@app.route("/evaluate_interview", methods=["POST"])
+def evaluate_interview():
+    if "user" not in session:
+        return redirect(url_for("login"))
+
+    questions = request.form.getlist("questions[]")
+    answers = request.form.getlist("answers[]")
+
+    # Validate submitted answers
+    if not questions or len(questions) != len(answers):
+        flash("Invalid interview submission. Please try again.")
+        return redirect(url_for("interview"))
+
+    if len(questions) != 5:
+        flash("Please submit all 5 interview answers.")
+        return redirect(url_for("interview"))
+
+    if any(not answer.strip() for answer in answers):
+        flash("Please answer all 5 questions before submitting.")
+        return redirect(url_for("interview"))
+
+    # Get the student's selected career
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT c.career_name
+            FROM users u
+            JOIN careers c ON u.career_id = c.career_id
+            WHERE u.email = %s
+        """, (session["user"],))
+
+        career_row = cursor.fetchone()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    if not career_row:
+        flash("Please select a career before starting an interview.")
+        return redirect(url_for("student_dashboard"))
+
+    career_name = career_row[0]
+
+    interview_data = [
+        {
+            "question": question,
+            "answer": answer.strip()
+        }
+        for question, answer in zip(questions, answers)
+    ]
+
+    evaluation = None
+    evaluation_mode = "AI"
+
+    # Try Gemini evaluation first
+    prompt = f"""
+    You are a professional interviewer evaluating a beginner
+    applying for a {career_name} position.
+
+    Evaluate each answer fairly based on correctness,
+    relevance, clarity, and completeness.
+    Do not expect advanced knowledge from a beginner.
+
+    Interview responses:
+    {json.dumps(interview_data, ensure_ascii=False)}
+
+    Return ONLY valid JSON in this structure:
+    {{
+        "results": [
+            {{
+                "question": "Interview question",
+                "answer": "Student answer",
+                "score": 7,
+                "feedback": "Specific feedback"
+            }}
+        ],
+        "strengths": ["Strength 1"],
+        "improvements": ["Improvement 1"],
+        "overall_feedback": "Overall performance summary"
+    }}
+
+    Include exactly 5 results in the same order.
+    Scores must be whole numbers from 0 to 10.
+    """
+
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.6-flash",
+            contents=prompt
+        )
+
+        if not response.text:
+            raise ValueError("Gemini returned an empty response.")
+
+        response_text = response.text.strip()
+
+        if response_text.startswith("```"):
+            response_text = response_text.split("\n", 1)[1]
+            response_text = response_text.rsplit("```", 1)[0].strip()
+
+        evaluation = json.loads(response_text)
+        results = evaluation.get("results", [])
+
+        if len(results) != 5:
+            raise ValueError("Gemini did not return 5 results.")
+
+        scores = []
+
+        for item in results:
+            score = int(item["score"])
+
+            if not 0 <= score <= 10:
+                raise ValueError("Invalid score returned by Gemini.")
+
+            item["score"] = score
+            scores.append(score)
+
+            if not item.get("feedback"):
+                item["feedback"] = "Review your answer for completeness."
+
+        evaluation["results"] = results
+        evaluation["total_score"] = sum(scores)
+        evaluation["max_score"] = 50
+        evaluation["percentage"] = round(sum(scores) / 50 * 100)
+
+        evaluation.setdefault("strengths", [])
+        evaluation.setdefault("improvements", [])
+        evaluation.setdefault(
+            "overall_feedback",
+            "Review the individual feedback for each answer."
+        )
+
+    except Exception as error:
+        print("Gemini evaluation unavailable:", error)
+
+        # Fallback: assess answer completeness, not technical correctness
+        evaluation_mode = "Basic"
+
+        results = []
+        scores = []
+
+        for item in interview_data:
+            answer = item["answer"]
+            word_count = len(answer.split())
+
+            # Simple completeness score out of 10
+            if word_count >= 50:
+                score = 10
+            elif word_count >= 35:
+                score = 8
+            elif word_count >= 20:
+                score = 6
+            elif word_count >= 10:
+                score = 4
+            else:
+                score = 2
+
+            scores.append(score)
+
+            results.append({
+                "question": item["question"],
+                "answer": answer,
+                "score": score,
+                "feedback": (
+                    f"Your answer contains {word_count} words. "
+                    "This basic score measures answer length only, "
+                    "not technical correctness. Review the topic "
+                    "and include relevant concepts and examples."
+                )
+            })
+
+        evaluation = {
+            "results": results,
+            "total_score": sum(scores),
+            "max_score": 50,
+            "percentage": round(sum(scores) / 50 * 100),
+            "strengths": [
+                "You attempted all five interview questions."
+            ],
+            "improvements": [
+                "Include accurate technical concepts and examples.",
+                "Review each topic to verify your answers."
+            ],
+            "overall_feedback": (
+                "Basic evaluation was used because AI evaluation "
+                "was unavailable. The score reflects answer length "
+                "only and does not measure technical correctness."
+            )
+        }
+
+    return render_template(
+        "interview_results.html",
+        career=career_name,
+        evaluation=evaluation,
+        evaluation_mode=evaluation_mode
+    )
+
+    
 if __name__ == "__main__":
     app.run(debug=True)
