@@ -1697,32 +1697,51 @@ img {
     }
 }
 
-/* Dashboard navigation buttons - light theme */
-.nav-links a,
-.navbar a {
-    color: #334155;
-    background: transparent;
-    padding: 10px 16px;
-    border-radius: 10px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.25s ease;
+/* Dashboard navigation buttons */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 20px;
 }
 
-/* Hover effect */
-.nav-links a:hover,
-.navbar a:hover {
+.navbar .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+.navbar .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 120px;
+    height: 42px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    border-radius: 10px;
+    color: #334155;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.navbar .nav-links a:hover {
     color: #2563eb;
     background: #eff6ff;
 }
 
-/* Active navigation button */
-.nav-links a.active,
-.navbar a.active {
+.navbar .nav-links a.active {
     color: #ffffff;
     background: linear-gradient(135deg, #2563eb, #7c3aed);
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.18);
 }
+
+
 
 /* =========================================
    STUDENT DASHBOARD - ACTION CARDS
@@ -1894,3 +1913,4 @@ img {
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16);
 }
+

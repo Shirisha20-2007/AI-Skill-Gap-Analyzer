@@ -21,19 +21,8 @@
             align-items: center;
             padding: 24px;
             font-family: "Segoe UI", Arial, sans-serif;
-            color: #f8fafc;
-            background:
-                radial-gradient(
-                    circle at 15% 20%,
-                    rgba(37, 99, 235, 0.18),
-                    transparent 35%
-                ),
-                radial-gradient(
-                    circle at 85% 80%,
-                    rgba(124, 58, 237, 0.18),
-                    transparent 35%
-                ),
-                #080b18;
+            color: #1e293b;
+            background: #f5f7fb;
         }
 
         .success-card {
@@ -41,77 +30,74 @@
             max-width: 520px;
             padding: 48px 38px;
             text-align: center;
-            background: #11182d;
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            border-radius: 24px;
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-            animation: appear 0.6s ease;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+            animation: appear 0.5s ease;
         }
 
         .success-icon {
-            width: 86px;
-            height: 86px;
-            margin: 0 auto 26px;
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 24px;
             display: flex;
             justify-content: center;
             align-items: center;
             border-radius: 50%;
             color: #ffffff;
-            font-size: 42px;
+            font-size: 40px;
             font-weight: 700;
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
-            box-shadow: 0 0 35px rgba(99, 102, 241, 0.25);
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
         }
 
         .eyebrow {
             margin-bottom: 12px;
-            color: #a5b4fc;
+            color: #2563eb;
             font-size: 12px;
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 1.8px;
             text-transform: uppercase;
         }
 
         h1 {
             margin-bottom: 16px;
+            color: #1e293b;
             font-size: clamp(27px, 5vw, 35px);
-            line-height: 1.25;
+            line-height: 1.3;
             font-weight: 750;
         }
 
         h1 span {
-            background: linear-gradient(90deg, #60a5fa, #c084fc);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #2563eb;
         }
 
         .description {
             max-width: 390px;
             margin: 0 auto 28px;
-            color: #a6b0c7;
+            color: #64748b;
             font-size: 15px;
             line-height: 1.8;
         }
 
         .next-step {
             margin-bottom: 28px;
-            padding: 17px;
+            padding: 18px;
             text-align: left;
-            background: #0c1326;
-            border: 1px solid #263252;
-            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
         }
 
         .next-step-title {
-            margin-bottom: 7px;
-            color: #e2e8f0;
+            margin-bottom: 8px;
+            color: #1e293b;
             font-size: 14px;
             font-weight: 700;
         }
 
         .next-step p {
-            color: #9ca9c2;
+            color: #64748b;
             font-size: 13px;
             line-height: 1.7;
         }
@@ -125,30 +111,32 @@
             gap: 10px;
             padding: 14px 20px;
             border: none;
-            border-radius: 12px;
-            color: white;
-            background: linear-gradient(110deg, #2563eb, #7c3aed);
+            border-radius: 10px;
+            color: #ffffff;
+            background: #2563eb;
             font-size: 15px;
             font-weight: 700;
             text-decoration: none;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transition: background 0.2s ease,
+                        transform 0.2s ease;
         }
 
         .login-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.3);
+            background: #1d4ed8;
+            transform: translateY(-2px);
         }
 
         .footer {
             margin-top: 24px;
-            color: #68758f;
+            color: #94a3b8;
             font-size: 12px;
+            line-height: 1.6;
         }
 
         @keyframes appear {
             from {
                 opacity: 0;
-                transform: translateY(16px);
+                transform: translateY(12px);
             }
             to {
                 opacity: 1;
@@ -159,13 +147,13 @@
         @media (max-width: 480px) {
             .success-card {
                 padding: 36px 22px;
-                border-radius: 20px;
+                border-radius: 16px;
             }
 
             .success-icon {
-                width: 74px;
-                height: 74px;
-                font-size: 36px;
+                width: 72px;
+                height: 72px;
+                font-size: 35px;
             }
         }
 
