@@ -5,29 +5,49 @@ from urllib.parse import urlparse, unquote
 
 
 def get_db_connection():
+
     database_url = (
         os.environ.get("DATABASE_URL")
         or os.environ.get("MYSQL_URL")
     )
 
-    if not database_url:
-        raise RuntimeError(
-            "DATABASE_URL and MYSQL_URL are both missing. "
-            "Check Railway variable references and deployment."
+    if database_url:
+        url = urlparse(database_url)
+
+        return mysql.connector.connect(
+            host=url.hostname,
+            port=url.port or 3306,
+            user=unquote(url.username),
+            password=unquote(url.password),
+            database=unquote(url.path.lstrip("/"))
         )
 
-    url = urlparse(database_url)
+    # Fallback to individual Railway variables
+    host = os.environ.get("MYSQLHOST")
+    port = os.environ.get("MYSQLPORT", "3306")
+    user = os.environ.get("MYSQLUSER")
+    password = os.environ.get("MYSQLPASSWORD")
+    database = os.environ.get("MYSQLDATABASE")
 
-    if not all([url.hostname, url.username, url.password,
-                url.path.lstrip("/")]):
+    missing = [
+        name for name, value in {
+            "MYSQLHOST": host,
+            "MYSQLPORT": port,
+            "MYSQLUSER": user,
+            "MYSQLPASSWORD": password,
+            "MYSQLDATABASE": database
+        }.items() if not value
+    ]
+
+    if missing:
         raise RuntimeError(
-            "Database URL exists but is incomplete or invalid."
+            "Missing database variables: " + ", ".join(missing)
         )
 
     return mysql.connector.connect(
-        host=url.hostname,
-        port=url.port or 3306,
-        user=unquote(url.username),
-        password=unquote(url.password),
-        database=unquote(url.path.lstrip("/"))
+        host=host,
+        port=int(port),
+        user=user,
+        password=password,
+        database=database
     )
