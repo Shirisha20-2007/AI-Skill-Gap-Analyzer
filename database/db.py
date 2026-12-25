@@ -5,6 +5,7 @@ from urllib.parse import urlparse, unquote
 
 def get_db_connection():
     database_url = os.environ.get("DATABASE_URL")
+    print("DATABASE_URL exists:", bool(database_url))
 
     if database_url:
         url = urlparse(database_url)
