@@ -38,11 +38,22 @@ def get_db_connection():
             "MYSQLDATABASE": database
         }.items() if not value
     ]
+    
+    # Diagnostic: check which variables Railway provides
+    for name in [
+        "MYSQLHOST",
+        "MYSQLPORT",
+        "MYSQLUSER",
+        "MYSQLPASSWORD",
+        "MYSQLDATABASE"
+    ]:
+        print(f"{name} available:", bool(os.environ.get(name)))
 
     if missing:
         raise RuntimeError(
             "Missing database variables: " + ", ".join(missing)
         )
+
 
     return mysql.connector.connect(
         host=host,
