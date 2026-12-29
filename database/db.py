@@ -1,7 +1,9 @@
-
 import mysql.connector
 import os
 from urllib.parse import urlparse, unquote
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 def get_db_connection():

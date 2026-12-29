@@ -465,7 +465,8 @@
 
         <!-- Overall Career Progress -->
         <section class="panel">
-            <h2>Overall Career Progress</h2>
+            <h2>Job Readiness</h2>
+            <h2>{{selected_career}}</h2>
 
             <div class="progress-overview">
 
@@ -475,7 +476,7 @@
                         <span class="ring-value">
                             {{ percentage|default(0)|int }}%
                         </span>
-                        <span class="ring-label">Career Readiness</span>
+                        <span class="ring-label">Skill Match</span>
                     </div>
                 </div>
 
@@ -488,23 +489,22 @@
 
                     <div class="progress-container">
                         <div class="progress-bar"
-                             style="width: {{ percentage|default(0)|int }}%;">
+                                style="width: {{ percentage|default(0)|int }}%;">
                         </div>
                     </div>
-
                     <p class="section-description" style="margin: 15px 0 0;">
                         {{ completed }} out of {{ required }} required skills completed.
                     </p>
 
                     <div class="readiness">
                         {% if percentage >= 75 %}
-                            <strong>Career Readiness: High</strong>
+                            <strong>Job Readiness: High</strong>
                             <p>You are making strong progress toward your selected career.</p>
                         {% elif percentage >= 50 %}
-                            <strong>Career Readiness: Moderate</strong>
+                            <strong>Job Readiness: Moderate</strong>
                             <p>You have made progress. Continue developing your remaining skills.</p>
                         {% else %}
-                            <strong>Career Readiness: Getting Started</strong>
+                            <strong>Job Readiness: Getting Started</strong>
                             <p>Keep learning and practising to improve your career readiness.</p>
                         {% endif %}
                     </div>
@@ -633,9 +633,9 @@
 
             {% set earned_badges = achievements | map(attribute='badge_name') | list %}
 
-            {% if 'Career Ready' not in earned_badges and percentage < 75 %}
+            {% if 'Job Ready' not in earned_badges and percentage < 75 %}
                 <div class="locked-card">
-                    <h3>Career Ready</h3>
+                    <h3>Job Ready</h3>
                     <p>Complete 75% or more of your required skills.</p>
                 </div>
             {% endif %}

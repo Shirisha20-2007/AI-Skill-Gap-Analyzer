@@ -166,40 +166,46 @@ def select_career():
 
     return redirect(url_for("careers"))
 
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    try:
+        if request.method == 'POST':
 
-    if request.method == 'POST':
+            email = request.form.get('email', '').strip()
+            password = request.form.get('password', '')
 
-        email = request.form.get('email', '').strip()
-        password = request.form.get('password', '')
+            if not email or not password:
+                return "Email and password are required."
 
-        if not email or not password:
-            return "Email and password are required."
+            connection = get_db_connection()
+            cursor = connection.cursor()
 
-        connection = get_db_connection()
-        cursor = connection.cursor()
+            query = """
+            SELECT * FROM users
+            WHERE email = %s
+            """
 
-        query = """
-        SELECT * FROM users
-        WHERE email = %s
-        """
+            cursor.execute(query, (email,))
+            user = cursor.fetchone()
 
-        cursor.execute(query, (email,))
-        user = cursor.fetchone()
+            cursor.close()
+            connection.close()
 
-        cursor.close()
-        connection.close()
+            if user and check_password_hash(user[3], password):
+                session['user'] = email
+                return redirect(url_for('student_dashboard'))
 
-        if user and check_password_hash(user[3], password):
-            session['user'] = email
-            return redirect(url_for('student_dashboard'))
+            else:
+                flash("Invalid email or password.", "error")
+                return redirect(url_for("login"))
 
-        else:
-            flash("Invalid email or password.", "error")
-            return redirect(url_for("login"))
+        return render_template('login.html')
 
-    return render_template('login.html')
+    except Exception as e:
+        print("LOGIN ERROR:", repr(e), flush=True)
+        raise
+
 
 @app.route('/admin_login', methods=['GET', 'POST'])
 def admin_login():
@@ -1693,6 +1699,16 @@ def progress():
         user_id = user['id']
         career_id = user['career_id']
 
+        # Get selected career name
+        cursor.execute("""
+        SELECT career_name
+        FROM careers
+        WHERE career_id = %s
+        """, (career_id,))
+
+        career = cursor.fetchone()
+        selected_career = career['career_name'] if career else "Unknown Career"
+
         # Get required skills for the selected career
         cursor.execute("""
             SELECT skill_id
@@ -1806,6 +1822,7 @@ def progress():
 
         return render_template(
             'progress.html',
+            selected_career=selected_career,
             completed=completed,
             required=required,
             percentage=percentage,
@@ -2149,5 +2166,5 @@ if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000)),
-        debug=False
+        debug=True
     )
